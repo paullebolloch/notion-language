@@ -1,10 +1,26 @@
-from fastapi import FastAPI, Request, Query
-from app.notion import notion_health, debug_flashcards, add_study_session, get_flashcard, update_flashcard_stats, create_flashcard
+from fastapi import FastAPI, Request, Query, Depends, HTTPException
+from fastapi.security import APIKeyHeader
+from app.config import API_KEY
+from app.notion import notion_health, add_study_session, get_flashcard, update_flashcard_stats, create_flashcard
 from datetime import datetime
 import random
+import secrets
 from typing import Optional
 
-app = FastAPI(title="Notion Language Lab")
+api_key_header = APIKeyHeader(name="X-API-Key", auto_error=False)
+
+def require_api_key(key: Optional[str] = Depends(api_key_header)):
+    # Without a configured API_KEY, every request is refused
+    if not API_KEY or not key or not secrets.compare_digest(key.encode(), API_KEY.encode()):
+        raise HTTPException(status_code=401, detail="Unauthorized")
+
+app = FastAPI(
+    title="Notion Language Lab",
+    dependencies=[Depends(require_api_key)],
+    docs_url=None,
+    redoc_url=None,
+    openapi_url=None,
+)
 
 # Health Check Endpoint
 @app.get("/")
@@ -14,10 +30,6 @@ def home():
 @app.get("/health/notion")
 def health_notion():
     return notion_health()
-
-@app.get("/debug/flashcards")
-def debug_flashcards_meta(limit: int = 3):
-    return debug_flashcards(limit)
 
 # Basic Endpoints
 @app.post("/timer/start")

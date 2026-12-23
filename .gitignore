@@ -28,3 +28,6 @@ build/
 
 # Misc
 *.zip
+
+
+/photos

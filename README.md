@@ -28,6 +28,7 @@ A lightweight FastAPI service that connects with a Notion database to manage and
 Create a `.env` file in the project root:
 ```bash
 NOTION_TOKEN=secret_xxx
+API_KEY=a_long_random_string
 NOTION_DATABASE_ID=xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
 ```
 ### 2️⃣ Run Locally
@@ -47,11 +48,11 @@ gcloud run deploy notion-language \
 ### 🧠 Example Usage
 Get a random flashcard
 ```bash
-curl "https://notion-language-xxxxxx.a.run.app/flashcards/random?language=Spanish"
+curl -H "X-API-Key: $API_KEY" "https://notion-language-xxxxxx.a.run.app/flashcards/random?language=Spanish"
 ```
 Update flashcard stats
 ```bash
-curl -X POST "https://notion-language-xxxxxx.a.run.app/flashcards/update?id=page123&success=true"
+curl -X POST -H "X-API-Key: $API_KEY" "https://notion-language-xxxxxx.a.run.app/flashcards/update?id=page123&success=true"
 ```
 ---
 
@@ -73,7 +74,7 @@ notion-language/
 - No secrets are stored in GitHub.
 - .env is excluded via .gitignore.
 - Environment variables are injected via Cloud Run interface.
-- The API can be restricted via IAM for private access.
+- Every request must send the `X-API-Key` header matching the `API_KEY` environment variable.
 
 ---
 
